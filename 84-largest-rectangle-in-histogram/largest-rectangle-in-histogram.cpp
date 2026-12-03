@@ -1,53 +1,55 @@
-
 class Solution {
 public:
-    int largestRectangleArea(vector<int>& heights) {
+    int largestRectangleArea(vector<int>& arr) {
+        int n = arr.size();
 
-        int n = heights.size();
-
-        // Stack mein indices store karenge
+        vector<int> pse(n);
+        vector<int> nse(n);
         stack<int> st;
 
-        int maxArea = 0;
-
-        // i == n par extra step lenge
-        // taaki stack ke remaining bars process ho sakein
-        for (int i = 0; i <= n; i++) {
-
-            // i == n means end of array
-            // Is case mein sabhi remaining bars pop karenge
-            while (!st.empty() &&
-                   (i == n || heights[st.top()] > heights[i])) {
-
-                // Pop hone wale bar ki height
-                int height = heights[st.top()];
+        for(int i = 0; i < n; i++) {
+            while(!st.empty() && arr[st.top()] >= arr[i]) {
                 st.pop();
-
-                // Rectangle ki width calculate karo
-                int width;
-
-                if (st.empty()) {
-                    width = i;
-                }
-                else {
-                    width = i - st.top() - 1;
-                }
-
-                // Rectangle ka area
-                int area = height * width;
-
-                // Maximum area update karo
-                if (area > maxArea) {
-                    maxArea = area;
-                }
             }
 
-            // Actual array ke indices hi push karne hain
-            if (i < n) {
-                st.push(i);
+            if(st.empty()) {
+                pse[i] = -1;
             }
+            else {
+                pse[i] = st.top();
+            }
+
+            st.push(i);
         }
 
-        return maxArea;
+        while(!st.empty()) {
+            st.pop();
+        }
+
+        for(int i = n-1; i >= 0; i--) {
+            while(!st.empty() && arr[st.top()] >= arr[i]) {
+                st.pop();
+            }
+
+            if(st.empty()) {
+                nse[i] = n;
+            }
+            else {
+                nse[i] = st.top();
+            }
+
+            st.push(i);
+        }
+
+        int maxi = 0;
+
+        for(int i = 0; i < n; i++) {
+            int width = nse[i] - pse[i] - 1;
+            int area = arr[i] * width;
+
+            maxi = max(maxi, area);
+        }
+
+        return maxi;
     }
 };
