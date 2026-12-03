@@ -1,76 +1,92 @@
 
 class Solution {
 public:
-    int largestRectangleArea(vector<int>& heights) {
-        int n = heights.size();
 
-        stack<int> st;  
-        int maxArea = 0;
+    int solvelargeareahis(vector<int>& arr) {
+        int n = arr.size();
 
-        for (int i = 0; i <= n; i++) {
+        vector<int> pse(n);
+        vector<int> nse(n);
+        stack<int> st;
 
-            while (!st.empty() &&
-                   (i == n || heights[st.top()] > heights[i])) {
+        for(int i = 0; i < n; i++) {
 
-                int height = heights[st.top()];
+            while(!st.empty() && arr[st.top()] >= arr[i]) {
                 st.pop();
-
-                int width;
-
-                if (st.empty()) {
-                    width = i;
-                }
-                else {
-                    width = i - st.top() - 1;
-                }
-
-                int area = height * width;
-
-                if (area > maxArea) {
-                    maxArea = area;
-                }
             }
 
-            if (i < n) {
-                st.push(i);
+            if(st.empty()) {
+                pse[i] = -1;
             }
+            else {
+                pse[i] = st.top();
+            }
+
+            st.push(i);
         }
 
-        return maxArea;
+        while(!st.empty()) {
+            st.pop();
+        }
+
+        // Next Smaller Element
+        for(int i = n-1; i >= 0; i--) {
+
+            while(!st.empty() && arr[st.top()] >= arr[i]) {
+                st.pop();
+            }
+
+            if(st.empty()) {
+                nse[i] = n;
+            }
+            else {
+                nse[i] = st.top();
+            }
+
+            st.push(i);
+        }
+
+        int maxi = 0;
+
+        for(int i = 0; i < n; i++) {
+
+            int width = nse[i] - pse[i] - 1;
+            int area = arr[i] * width;
+
+            maxi = max(maxi, area);
+        }
+
+        return maxi;
     }
 
     int maximalRectangle(vector<vector<char>>& matrix) {
 
-        if (matrix.empty() || matrix[0].empty()) {
-            return 0;
-        }
+        if(matrix.empty()) return 0;
 
-        int rows = matrix.size();
-        int cols = matrix[0].size();
+        int n = matrix.size();
+        int m = matrix[0].size();
 
-        vector<int> heights(cols, 0);
+        vector<int> height(m, 0);
 
-        int maxArea = 0;
+        int maxi = 0;
 
-        for (int i = 0; i < rows; i++) {
+        for(int i = 0; i < n; i++) {
 
-            for (int j = 0; j < cols; j++) {
+            for(int j = 0; j < m; j++) {
 
-                if (matrix[i][j] == '1') {
-                    heights[j] = heights[j] + 1;
+                if(matrix[i][j] == '1') {
+                    height[j]++;
                 }
                 else {
-                    heights[j] = 0;
+                    height[j] = 0;
                 }
             }
 
-            int area = largestRectangleArea(heights);
+            int area = solvelargeareahis(height);
 
-            if (area > maxArea) {
-                maxArea = area;
-            }
+            maxi = max(maxi, area);
         }
 
-        return maxArea;
+        return maxi;
     }
 };
