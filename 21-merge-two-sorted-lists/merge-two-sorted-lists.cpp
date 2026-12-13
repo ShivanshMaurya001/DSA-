@@ -16,23 +16,18 @@ public:
 
         sort(arr.begin(), arr.end());
 
-        ListNode* head = NULL;
-        ListNode* tail = NULL;
-
-        for (int i = 0; i < arr.size(); i++) {
-
-            ListNode* temp = new ListNode(arr[i]);
-
-            if (head == NULL) {
-                head = temp;
-                tail = temp;
-            }
-            else {
-                tail->next = temp;
-                tail = temp;
-            }
+        if (arr.size() == 0) {
+            return NULL;
         }
 
-        return head;
+        ListNode* newHead = new ListNode(arr[0]);
+        ListNode* temp = newHead;
+
+        for (int i = 1; i < arr.size(); i++) {
+            temp->next = new ListNode(arr[i]);
+            temp = temp->next;
+        }
+
+        return newHead;
     }
 };
